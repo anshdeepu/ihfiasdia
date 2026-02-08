@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>for mehar 🌹</title>
+    <style>
+        body, html {
+            margin: 0; padding: 0;
+            background: #0a0001;
+            color: #fff;
+            font-family: sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* master background - put your photo link in the url below */
+        .bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), 
+                        url('https://images.unsplash.com/photo-1550064991-0979cc09f738?q=80&w=1000&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            z-index: -1;
+        }
+
+        nav {
+            position: fixed; bottom: 20px; left: 50%;
+            transform: translateX(-50%);
+            display: flex; gap: 15px; z-index: 100;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 10px 20px; border-radius: 30px;
+        }
+
+        nav button {
+            background: none; border: none; color: #ccc;
+            cursor: pointer; font-size: 12px;
+        }
+
+        .section {
+            display: none; min-height: 100vh;
+            flex-direction: column; align-items: center; justify-content: center;
+            padding: 20px; box-sizing: border-box; text-align: center;
+        }
+
+        .active { display: flex; }
+
+        h1 { font-size: 3rem; margin: 0; color: #ff3355; }
+
+        .rose {
+            position: absolute; font-size: 35px; cursor: pointer;
+            filter: drop-shadow(0 0 10px #ff3355);
+            animation: move 6s infinite alternate;
+        }
+
+        @keyframes move {
+            from { transform: translateY(0); }
+            to { transform: translateY(-40px); }
+        }
+
+        .letter-box {
+            background: rgba(0,0,0,0.6);
+            padding: 25px; border-radius: 15px;
+            max-width: 400px; font-size: 15px;
+            line-height: 1.6; color: #ffd1d8;
+        }
+
+        /* scratch area */
+        #scratch-zone {
+            position: relative; width: 280px; height: 380px;
+            border: 2px solid #ff3355; border-radius: 10px; overflow: hidden;
+        }
+        canvas { position: absolute; top: 0; left: 0; z-index: 2; }
+        .pic { width: 100%; height: 100%; object-fit: cover; }
+
+        /* simple alert */
+        #alert {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: #222; padding: 20px; border: 1px solid #ff3355;
+            z-index: 500; display: none; border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg"></div>
+
+    <nav>
+        <button onclick="go('home')">home</button>
+        <button onclick="go('note')">note</button>
+        <button onclick="go('play')">reveal</button>
+    </nav>
+
+    <section id="home" class="section active">
+        <h1>mehar</h1>
+        <p style="opacity: 0.7;">tap the roses i put here for u</p>
+        <div id="roses"></div>
+    </section>
+
+    <section id="note" class="section">
+        <div class="letter-box">
+            <p>happy rose day mehar i know i suck at words sometimes but honestly no flower could ever even come close to how pretty you are</p>
+            <p>you’re my favorite person even when we don’t talk much or when things feel a bit messy i just want u to know i’m always right here choosing you every single day</p>
+            <p>sorry for the times i mess up baby u deserve the best world and i promise to keep trying for us always you’re my home</p>
+            <p>love u so much 🌹❤️</p>
+        </div>
+    </section>
+
+    <section id="play" class="section">
+        <p>rub the screen to see us</p>
+        <div id="scratch-zone">
+            <img class="pic" src="https://images.unsplash.com/photo-1550064991-0979cc09f738?q=80&w=1000&auto=format&fit=crop">
+            <canvas id="canv"></canvas>
+        </div>
+    </section>
+
+    <div id="alert">
+        <p id="txt"></p>
+        <button onclick="this.parentElement.style.display='none'" style="color:#ff3355; background:none; border:none; cursor:pointer">close</button>
+    </div>
+
+    <script>
+        const texts = [
+            "ur so cute it hurts 💋",
+            "cant wait to see u and kiss u properly 🔥",
+            "ur the only rose i ever need mehar 🌹",
+            "just thinking about u making me blush ❤️",
+            "come here i want to hug u tight 🥀"
+        ];
+
+        // roses
+        const div = document.getElementById('roses');
+        for(let i=0; i<12; i++){
+            let r = document.createElement('div');
+            r.className = 'rose';
+            r.innerHTML = '🌹';
+            r.style.left = Math.random() * 85 + 'vw';
+            r.style.top = Math.random() * 80 + 'vh';
+            r.onclick = () => {
+                document.getElementById('txt').innerText = texts[Math.floor(Math.random()*texts.length)];
+                document.getElementById('alert').style.display = 'block';
+            };
+            div.appendChild(r);
+        }
+
+        function go(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(id === 'play') startScratch();
+        }
+
+        function startScratch() {
+            const c = document.getElementById('canv');
+            const ctx = c.getContext('2d');
+            c.width = 280; c.height = 380;
+            ctx.fillStyle = '#333';
+            ctx.fillRect(0,0,280,380);
+            ctx.globalCompositeOperation = 'destination-out';
+
+            const draw = (e) => {
+                const rect = c.getBoundingClientRect();
+                const x = (e.clientX || e.touches[0].clientX) - rect.left;
+                const y = (e.clientY || e.touches[0].clientY) - rect.top;
+                ctx.beginPath(); ctx.arc(x,y,30,0,Math.PI*2); ctx.fill();
+            };
+            c.onmousemove = draw;
+            c.ontouchmove = (e) => { e.preventDefault(); draw(e); };
+        }
+    </script>
+</body>
+</html>
